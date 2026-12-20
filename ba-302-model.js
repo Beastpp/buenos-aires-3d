@@ -65,8 +65,10 @@ export function buildBA302(mats) {
   addWallAB(18.00, 0.85, 20.30, 0.85, { t: EXT_T, mat: mats.wallExtBeige });
   // Fachada Este
   addWallAB(20.30, 0.85, 20.30, 7.60, { t: EXT_T, mat: mats.wallExtBeige });
-  // Muro Sur Hall / Dorm 3 + puerta principal exacta CAD (z=6.75, x=9.80..10.65)
-  addWallAB(17.15, 7.60, 20.30, 7.60, { t: EXT_T });
+  // Muro Sur Hall / Dorm 3 + ventana Sur Dorm 3 + puerta principal exacta CAD (z=6.75, x=9.80..10.65)
+  addWallAB(17.15, 7.60, 17.75, 7.60, { t: EXT_T });
+  addWindowAB(17.75, 7.60, 19.15, 7.60, { sill: 0.95, head: 2.18 });
+  addWallAB(19.15, 7.60, 20.30, 7.60, { t: EXT_T });
   addWallAB(9.55, 6.75, 9.80, 6.75, { t: EXT_T });
   addDoorAB(9.80, 6.75, 10.65, 6.75, { main: true, hingeAtStart: false, swingSide: -1 });
   addWallAB(10.65, 6.75, 17.15, 6.75, { t: EXT_T });
@@ -94,16 +96,16 @@ export function buildBA302(mats) {
   // W-CL y cierre continuo x=12.85 hasta z=4.45 (deja abierto vestíbulo -> Dorm 1)
   addWallAB(11.20, 0.85, 11.20, 3.15, { t: INT_T });
   addWallAB(12.85, 0.85, 12.85, 1.05, { t: INT_T });
-  addDoorAB(12.85, 1.05, 12.85, 1.75, { hingeAtStart: true, swingSide: -1 });
+  addDoorAB(12.85, 1.05, 12.85, 1.75, { hingeAtStart: true, swingSide: 1 });
   addWallAB(12.85, 1.75, 12.85, 4.45, { t: INT_T });
-  // Baño Principal + Puerta (abre hacia el Norte dentro de B-P)
+  // Baño Principal + Baño Visita muro Norte continuo (cierra detrás del refrigerador 8.75..9.65)
   addWallAB(9.65, 3.15, 9.65, 4.45, { t: INT_T, mat: mats.wallTileBath });
-  addWallAB(9.65, 4.45, 12.10, 4.45, { t: INT_T });
+  addWallAB(8.75, 4.45, 12.10, 4.45, { t: INT_T });
   addDoorAB(12.10, 4.45, 12.80, 4.45, { hingeAtStart: false, swingSide: -1 });
-  // Baño Visita + Puerta + Puerta Suite Principal (bisagra al ducto, abre al Norte)
+  // Baño Visita + Puerta (bisagra a la derecha x=10.25, abre al Norte sin chocar con lavadero)
   addWallAB(8.75, 4.45, 8.75, 5.55, { t: INT_T });
   addWallAB(8.75, 5.55, 9.55, 5.55, { t: INT_T });
-  addDoorAB(9.55, 5.55, 10.25, 5.55, { hingeAtStart: true, swingSide: -1 });
+  addDoorAB(9.55, 5.55, 10.25, 5.55, { hingeAtStart: false, swingSide: -1 });
   addWallAB(10.25, 5.55, 11.20, 5.55, { t: INT_T });
   addDoorAB(12.00, 5.55, 12.80, 5.55, { hingeAtStart: true, swingSide: -1 });
   // Quiebre en L Dorm 1 / Hall (exacto grid_302.png y com_p13.png)
@@ -170,8 +172,9 @@ export function buildBA302(mats) {
   addKitchenRun(9.28, 2.35, -Math.PI / 2, 1.55, { sink: true, upper: true });
   addFridge(9.20, 3.92, -Math.PI / 2);
   addLaundrySet(10.62, 1.65, -Math.PI / 2, false);
-  // W-CL
+  // W-CL (clóset en L exacto al plano comercial 2D)
   addCloset(11.48, 2.00, Math.PI / 2, 2.10, 0.52);
+  addCloset(12.28, 2.86, Math.PI, 1.02, 0.48);
   // Baño Principal
   addShower(10.22, 3.78, Math.PI / 2, 1.15, 0.95, { front: true, side: false });
   addToilet(11.20, 3.45, 0);
@@ -191,9 +194,10 @@ export function buildBA302(mats) {
   addVanity(17.70, 4.82, Math.PI, 0.64);
   addToilet(18.45, 4.82, Math.PI);
   addShower(19.20, 4.50, -Math.PI / 2, 1.15, 0.78, { front: true, side: false });
-  // Dorm 3
-  addBed(19.20, 6.45, -Math.PI / 2, 1.25, 1.95);
-  addCloset(18.60, 5.55, 0, 2.40, 0.54);
+  // Dorm 3 (cabecera contra muro Sur, velador al Oeste, exacto al 2D)
+  addCloset(18.70, 5.48, 0, 2.45, 0.48);
+  addBed(19.50, 6.62, Math.PI, 1.18, 1.78);
+  addNightstand(18.58, 7.28, Math.PI);
 
   // --- Etiquetas ---
   addLabel('TERRAZA', '3.05×0.85', 0.58, 4.75);
