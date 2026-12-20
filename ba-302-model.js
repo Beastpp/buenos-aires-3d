@@ -14,15 +14,15 @@ export function buildBA302(mats) {
   addFloorPoly(rect(0.10, 3.25, 1.05, 6.30), mats.floorTerrace, 0, 0.06, 'Terraza Frontal');
   addFloorPoly([[5.10, 3.25], [6.20, 0.85], [7.00, 0.85], [7.00, 3.25]], mats.floorTerrace, 0, 0.06, 'Terraza Norte');
   addFloorPoly(rect(1.05, 3.25, 7.00, 7.05), mats.floorSPC, 0, 0.06, 'Sala-Comedor');
-  addFloorPoly(rect(7.00, 5.45, 9.55, 7.05), mats.floorSPC, 0, 0.06, 'Ingreso');
-  addFloorPoly(rect(7.00, 4.45, 7.70, 5.45), mats.floorSPC, 0, 0.06, 'Transición Sala');
-  addFloorPoly(rect(7.70, 4.45, 8.75, 5.45), mats.floorKitchen, 0, 0.06, 'Cocina Sur');
+  addFloorPoly(rect(6.95, 5.45, 9.60, 7.08), mats.floorSPC, 0, 0.06, 'Ingreso');
+  addFloorPoly(rect(7.00, 4.45, 7.70, 5.55), mats.floorSPC, 0, 0.06, 'Transición Sala');
+  addFloorPoly(rect(7.70, 4.45, 8.75, 5.55), mats.floorKitchen, 0, 0.06, 'Cocina Sur');
   addFloorPoly(rect(7.00, 0.85, 9.65, 4.45), mats.floorKitchen, 0, 0.06, 'Cocina');
   addFloorPoly(rect(9.65, 0.85, 11.20, 3.15), mats.floorKitchen, 0, 0.06, 'Lavandería');
   addFloorPoly(rect(11.20, 0.85, 12.85, 3.15), mats.floorSPC, 0, 0.06, 'Walk-in Closet');
   addFloorPoly(rect(9.65, 3.15, 12.85, 4.45), mats.floorBath, 0, 0.06, 'Baño Principal');
   addFloorPoly(rect(8.75, 4.45, 11.20, 5.55), mats.floorBath, 0, 0.06, 'Baño Visita');
-  addFloorPoly(rect(9.55, 5.55, 16.95, 6.75), mats.floorSPC, 0, 0.06, 'Hall');
+  addFloorPoly(rect(9.45, 5.45, 17.05, 6.82), mats.floorSPC, 0, 0.06, 'Hall');
   addFloorPoly(rect(12.85, 4.85, 16.95, 5.55), mats.floorSPC, 0, 0.06, 'Hall Norte');
   addFloorPoly(rect(12.85, 0.85, 16.35, 4.85), mats.floorSPC, 0, 0.06, 'Dorm 1');
   addFloorPoly(rect(16.35, 0.85, 20.30, 3.85), mats.floorSPC, 0, 0.06, 'Dorm 2');
@@ -79,11 +79,11 @@ export function buildBA302(mats) {
   addDuct(19.90, 4.52, 0.56, 1.15);
 
   // --- Muros Interiores + Puertas (100% continuos según grid_302.png) ---
-  // Cocina Oeste + Puerta VERTICAL exacta CAD (zoom_302_ingreso.png)
+  // Cocina Oeste + Puerta VERTICAL exacta CAD (alineada con muro sur B-V z=5.55)
   addWallAB(7.00, 0.85, 7.00, 4.45, { t: INT_T });
   addWallAB(7.00, 4.45, 7.70, 4.45, { t: INT_T });
-  addDoorAB(7.70, 4.45, 7.70, 5.35, { hingeAtStart: false, swingSide: -1 });
-  addWallAB(7.70, 5.45, 8.75, 5.45, { t: INT_T });
+  addDoorAB(7.70, 4.45, 7.70, 5.45, { hingeAtStart: false, swingSide: -1 });
+  addWallAB(7.70, 5.55, 8.75, 5.55, { t: INT_T });
   // Lavandería + Puerta desde cocina
   addWallAB(9.65, 0.85, 9.65, 1.00, { t: INT_T });
   addDoorAB(9.65, 1.00, 9.65, 1.70, { hingeAtStart: true, swingSide: 1 });
@@ -130,7 +130,7 @@ export function buildBA302(mats) {
   addZocaloToward(7.00, 3.25, 7.00, 4.45, 5.8, 3.8, INT_T); // lado Sala/Comedor (solo tramo z=3.25..4.45)
   // Vestíbulo / Hall (sin cruzar puerta principal 9.80..10.65 ni puerta B-V!)
   addZocaloToward(7.00, 7.05, 9.55, 7.05, 8.2, 6.2, EXT_T);
-  addZocaloToward(7.70, 5.45, 8.75, 5.45, 8.2, 6.2, INT_T); // cara Ingreso (NO Cocina)
+  addZocaloToward(7.70, 5.55, 8.75, 5.55, 8.2, 6.2, INT_T); // cara Ingreso (NO Cocina)
   addZocaloToward(8.75, 5.55, 9.55, 5.55, 9.1, 6.2, INT_T); // cara Ingreso (NO B-V)
   addZocaloToward(10.25, 5.55, 12.00, 5.55, 11.1, 6.2, INT_T); // cara Hall (NO ducto/B-V)
   addZocaloToward(12.85, 4.85, 16.35, 4.85, 14.5, 5.8, INT_T); // lado Hall

@@ -228,13 +228,13 @@ export function createMaterials() {
     bedThrow: new THREE.MeshStandardMaterial({ color: 0x6b7268, roughness: 0.92 }),
     headboard: new THREE.MeshStandardMaterial({ color: 0x8d8274, roughness: 0.88 }),
     ceramicWhite: new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.16, metalness: 0.04 }),
-    applianceSteel: new THREE.MeshStandardMaterial({ color: 0x2c3138, roughness: 0.32, metalness: 0.72 }),
+    applianceSteel: new THREE.MeshStandardMaterial({ color: 0xb8c0c8, roughness: 0.28, metalness: 0.45 }),
     grass: new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.94 }),
     foliage: new THREE.MeshStandardMaterial({ color: 0x3f6e33, roughness: 0.85 }),
     foliageBright: new THREE.MeshStandardMaterial({ color: 0x568d3e, roughness: 0.82 }),
     rug: new THREE.MeshStandardMaterial({ map: rugTex, roughness: 0.96 }),
     slabEdge: new THREE.MeshStandardMaterial({ color: 0xd9d3c7, roughness: 0.85 }),
-    ductDark: new THREE.MeshStandardMaterial({ color: 0x16191e, roughness: 0.95 }),
+    ductDark: new THREE.MeshStandardMaterial({ color: 0xd6dae0, roughness: 0.92 }),
     planter: new THREE.MeshStandardMaterial({ color: 0x3a3e44, roughness: 0.78 }),
     screenDark: new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.18, metalness: 0.3 }),
   };
@@ -389,12 +389,13 @@ export function createUnitBuilder(mats) {
       cap.rotation.y = ang;
       g.add(cap);
     }
-    // Jambas marco
+    // Jambas marco (blanco satinado al ras en puertas interiores — solo el zócalo inferior es madera)
     const jMat = isMain ? mats.doorMain : mats.doorWood;
+    const frameMat = isMain ? mats.doorMain : mats.cabinetWhite;
     for (const end of [-1, 1]) {
       const jx = cx + end * ux * (len * 0.5 - 0.02);
       const jz = cz + end * uz * (len * 0.5 - 0.02);
-      const j = new THREE.Mesh(new THREE.BoxGeometry(0.04, h, t + 0.025), jMat);
+      const j = new THREE.Mesh(new THREE.BoxGeometry(0.04, h, t + 0.008), frameMat);
       j.position.set(jx, h * 0.5, jz);
       j.rotation.y = ang;
       g.add(j);
@@ -593,11 +594,34 @@ export function createUnitBuilder(mats) {
     return g;
   }
 
-  // Ducto cerrado negro (muestra cruz técnica en planos)
+  // Ducto de ventilación ENCOFRADO (4 muros blancos tarrajeados + remate de corte + pozo gris claro)
   function addDuct(cx, cz, w, d, rotY = 0) {
-    const g = new THREE.Mesh(new THREE.BoxGeometry(w, WALL_H * 0.96, d), mats.ductDark);
-    g.position.set(cx, WALL_H * 0.48, cz);
+    const g = new THREE.Group();
+    g.position.set(cx, 0, cz);
     g.rotation.y = rotY;
+    const wt = Math.min(0.09, w * 0.22, d * 0.22);
+    const iw = Math.max(0.04, w - wt * 2);
+    const id = Math.max(0.04, d - wt * 2);
+    // Pozo interior gris claro (fondo al piso)
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(iw, WALL_H * 0.90, id), mats.ductDark);
+    shaft.position.y = WALL_H * 0.45;
+    g.add(shaft);
+    // 4 muros encofrados blancos con remate superior
+    const sides = [
+      [w, wt, 0, (d - wt) * 0.5],
+      [w, wt, 0, -(d - wt) * 0.5],
+      [wt, d, -(w - wt) * 0.5, 0],
+      [wt, d, (w - wt) * 0.5, 0],
+    ];
+    for (const [sw, sd, ox, oz] of sides) {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(sw, WALL_H, sd), mats.wallInt);
+      wall.position.set(ox, WALL_H * 0.5, oz);
+      wall.receiveShadow = true;
+      g.add(wall);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.02, sd), mats.wallCutTop);
+      cap.position.set(ox, WALL_H + 0.011, oz);
+      g.add(cap);
+    }
     shell.add(g);
   }
 
@@ -844,16 +868,18 @@ export function createUnitBuilder(mats) {
     return place(g, x, z, rotY);
   }
 
-  // Refrigerador (SIN mueble alto encima — regla estricta MIAMI)
+  // Refrigerador acero inoxidable cepillado (SIN mueble alto encima — regla estricta MIAMI)
   function addFridge(x, z, rotY = 0) {
     const g = new THREE.Group();
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.78, 0.66), mats.applianceSteel);
     body.position.y = 0.89; body.castShadow = true;
-    const h1 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.46, 0.03), mats.chrome);
-    h1.position.set(0.28, 1.35, 0.34);
-    const h2 = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.46, 0.03), mats.chrome);
-    h2.position.set(0.28, 0.62, 0.34);
-    g.add(body, h1, h2);
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.73, 0.016, 0.02), mats.metalDark);
+    seam.position.set(0, 1.12, 0.33);
+    const h1 = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.42, 0.032), mats.chrome);
+    h1.position.set(0.28, 1.40, 0.345);
+    const h2 = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.44, 0.032), mats.chrome);
+    h2.position.set(0.28, 0.78, 0.345);
+    g.add(body, seam, h1, h2);
     return place(g, x, z, rotY);
   }
 
