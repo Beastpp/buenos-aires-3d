@@ -29,16 +29,18 @@ export function buildBA302(mats) {
   addFloorPoly(rect(12.85, 0.85, 16.35, 4.85), mats.floorSPC, 0, 0.06, 'Dorm 1');
   addFloorPoly(rect(16.35, 0.85, 20.30, 3.85), mats.floorSPC, 0, 0.06, 'Dorm 2');
   addFloorPoly(rect(17.15, 3.85, 19.60, 5.20), mats.floorBath, 0, 0.06, 'Baño 2');
-  addFloorPoly(rect(17.15, 5.20, 20.30, 7.60), mats.floorSPC, 0, 0.06, 'Dorm 3');
+  addFloorPoly(rect(17.15, 5.20, 20.30, 8.45), mats.floorSPC, 0, 0.06, 'Dorm 3');
+  addFloorPoly(rect(16.35, 6.75, 17.15, 8.45), mats.floorSPC, 0, 0.06, 'Dorm 3 Oeste');
 
   // --- Techos + Spots LED 3000K ---
   addCeilingPoly(rect(1.05, 3.25, 7.00, 7.05));
   addCeilingPoly(rect(7.00, 0.85, 11.20, 4.45));
   addCeilingPoly(rect(12.85, 0.85, 16.35, 4.85));
   addCeilingPoly(rect(16.35, 0.85, 20.30, 3.85));
-  addCeilingPoly(rect(17.15, 5.20, 20.30, 7.60));
+  addCeilingPoly(rect(17.15, 5.20, 20.30, 8.45));
+  addCeilingPoly(rect(16.35, 6.75, 17.15, 8.45));
   addCeilingPoly(rect(9.55, 5.55, 17.15, 6.75));
-  [[2.9,5.0],[5.3,5.0],[8.3,2.6],[14.6,2.8],[18.3,2.3],[18.5,6.4],[13.5,6.1]].forEach(([x,z]) => addLedSpot(x,z));
+  [[2.9,5.0],[5.3,5.0],[8.3,2.6],[14.6,2.8],[18.3,2.3],[18.2,7.2],[13.5,6.1]].forEach(([x,z]) => addLedSpot(x,z));
 
   // --- Barandas metálicas negras ---
   addRailingMetalAB(0.10, 3.25, 0.10, 6.30, { planter: true });
@@ -64,17 +66,17 @@ export function buildBA302(mats) {
   addWindowAB(16.35, 0.85, 18.00, 0.85, { sill: 0.95, head: 2.18 });
   addWallAB(18.00, 0.85, 20.30, 0.85, { t: EXT_T, mat: mats.wallExtBeige });
   // Fachada Este
-  addWallAB(20.30, 0.85, 20.30, 7.60, { t: EXT_T, mat: mats.wallExtBeige });
+  addWallAB(20.30, 0.85, 20.30, 8.45, { t: EXT_T, mat: mats.wallExtBeige });
   // Muro Sur Hall / Dorm 3 + ventana Sur Dorm 3 + puerta principal exacta CAD (z=6.75, x=9.80..10.65)
-  addWallAB(17.15, 7.60, 17.75, 7.60, { t: EXT_T });
-  addWindowAB(17.75, 7.60, 19.15, 7.60, { sill: 0.95, head: 2.18 });
-  addWallAB(19.15, 7.60, 20.30, 7.60, { t: EXT_T });
+  addWallAB(16.35, 8.45, 17.75, 8.45, { t: EXT_T });
+  addWindowAB(17.75, 8.45, 19.15, 8.45, { sill: 0.95, head: 2.18 });
+  addWallAB(19.15, 8.45, 20.30, 8.45, { t: EXT_T });
   addWallAB(9.55, 6.75, 9.80, 6.75, { t: EXT_T });
   addDoorAB(9.80, 6.75, 10.65, 6.75, { main: true, hingeAtStart: false, swingSide: -1 });
   addWallAB(10.65, 6.75, 17.15, 6.75, { t: EXT_T });
   addWallAB(7.00, 7.05, 9.55, 7.05, { t: EXT_T });
   addWallAB(9.55, 6.75, 9.55, 7.05, { t: EXT_T });
-  addWallAB(17.15, 6.75, 17.15, 7.60, { t: EXT_T });
+  addWallAB(16.35, 6.75, 16.35, 8.45, { t: EXT_T });
   // Paso Ingreso -> Sala-Comedor 100% ABIERTO (eliminada pared errada x=7.00)
   // Ductos B-V y Baño 2 + muros cerrando ducto B-V
   addDuct(11.60, 5.00, 0.78, 1.06);
@@ -117,13 +119,12 @@ export function buildBA302(mats) {
   // Puerta Dorm 2 al Norte del pasadizo Este + muro divisorio Dorm 2 / B-2
   addDoorAB(16.35, 3.85, 17.15, 3.85, { hingeAtStart: true, swingSide: -1 });
   addWallAB(17.15, 3.85, 20.30, 3.85, { t: INT_T });
-  // Muro Oeste colineal B-2 y Dorm 3 en x=17.15 (puertas abren al Este, dentro de B-2 y Dorm 3)
+  // Muro Oeste colineal B-2 y Dorm 3 en x=17.15 (sin muro debajo de z=6.75!)
   addWallAB(17.15, 3.85, 17.15, 4.00, { t: INT_T });
   addDoorAB(17.15, 4.00, 17.15, 4.70, { hingeAtStart: true, swingSide: -1 });
-  addWallAB(17.15, 4.70, 17.15, 5.65, { t: INT_T });
+  addWallAB(17.15, 4.70, 17.15, 5.85, { t: INT_T });
   addWallAB(17.15, 5.20, 20.30, 5.20, { t: INT_T });
-  addDoorAB(17.15, 5.65, 17.15, 6.40, { hingeAtStart: true, swingSide: -1 });
-  addWallAB(17.15, 6.40, 17.15, 6.75, { t: INT_T });
+  addDoorAB(17.15, 5.85, 17.15, 6.70, { hingeAtStart: true, swingSide: -1 });
 
   // --- Zócalos SPC EXACTOS (SOLO ambientes secos, NUNCA en baños/cocina/terrazas/closets) ---
   // Sala-Comedor
@@ -153,10 +154,11 @@ export function buildBA302(mats) {
   addZocaloToward(18.00, 0.85, 20.30, 0.85, 19.0, 2.0, EXT_T);
   addZocaloToward(20.30, 0.85, 20.30, 3.20, 19.0, 2.0, EXT_T);
   addZocaloToward(16.35, 0.85, 16.35, 3.85, 17.5, 2.0, INT_T);
-  // Dorm 3 (sin pasar detrás del closet en z=5.55!)
-  addZocaloToward(20.30, 5.85, 20.30, 7.60, 19.0, 6.8, EXT_T);
-  addZocaloToward(17.15, 7.60, 20.30, 7.60, 18.5, 6.5, EXT_T);
-  addZocaloToward(17.15, 6.40, 17.15, 7.60, 18.2, 7.0, INT_T);
+  // Dorm 3 (planta en L exacta al 2D, sin pasar detrás del closet en z=5.52!)
+  addZocaloToward(16.35, 6.75, 16.35, 8.45, 17.5, 7.6, EXT_T);
+  addZocaloToward(16.35, 6.75, 17.15, 6.75, 16.75, 7.6, EXT_T);
+  addZocaloToward(16.35, 8.45, 20.30, 8.45, 18.3, 7.5, EXT_T);
+  addZocaloToward(20.30, 5.80, 20.30, 8.45, 19.0, 7.2, EXT_T);
 
   // --- Mobiliario 3D ---
   // Sala-Comedor
@@ -194,10 +196,10 @@ export function buildBA302(mats) {
   addVanity(17.70, 4.82, Math.PI, 0.64);
   addToilet(18.45, 4.82, Math.PI);
   addShower(19.20, 4.50, -Math.PI / 2, 1.15, 0.78, { front: true, side: false });
-  // Dorm 3 (cabecera contra muro Sur, velador al Oeste, exacto al 2D)
-  addCloset(18.70, 5.48, 0, 2.45, 0.48);
-  addBed(19.50, 6.62, Math.PI, 1.18, 1.78);
-  addNightstand(18.58, 7.28, Math.PI);
+  // Dorm 3 (planta en L exacta al 2D: clóset muro a muro, cama al Sur, velador al Oeste)
+  addCloset(18.72, 5.52, 0, 2.95, 0.54);
+  addBed(19.50, 7.38, Math.PI, 1.20, 1.92);
+  addNightstand(18.55, 8.10, Math.PI);
 
   // --- Etiquetas ---
   addLabel('TERRAZA', '3.05×0.85', 0.58, 4.75);
@@ -211,7 +213,7 @@ export function buildBA302(mats) {
   addLabel('DORM. 1', '3.80×3.25', 14.55, 2.85);
   addLabel('DORM. 2', '2.35×3.85', 18.30, 2.25);
   addLabel('B-2', '1.15×2.20', 18.35, 4.52);
-  addLabel('DORM. 3', '2.65×3.80', 18.60, 6.45);
+  addLabel('DORM. 3', '2.65×3.80', 18.00, 7.35);
 
   return b;
 }
