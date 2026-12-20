@@ -1,0 +1,146 @@
+:root {
+  --bg-dark: #09101c;
+  --panel: rgba(13, 21, 35, 0.90);
+  --border: rgba(255, 255, 255, 0.14);
+  --gold: #d9a952;
+  --gold-soft: rgba(217, 169, 82, 0.16);
+  --text: #f5f7fb;
+  --muted: #98a6bb;
+  --ok: #22c55e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg-dark); color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+[hidden] { display: none !important; }
+
+#viewport { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+#labelsLayer { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+.room-tag {
+  position: absolute; transform: translate(-50%, -50%);
+  background: rgba(9, 16, 28, 0.84); border: 1px solid rgba(217, 169, 82, 0.6);
+  border-radius: 9px; padding: 3px 8px; text-align: center; white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+}
+.room-tag strong { display: block; font-size: 10px; font-weight: 800; color: #fff; letter-spacing: 0.3px; }
+.room-tag span { display: block; font-size: 9px; color: var(--gold); font-weight: 600; }
+
+/* HUD Superior */
+.hud-top {
+  position: fixed; top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none;
+}
+.hud-top > * { pointer-events: auto; }
+.brand-pill {
+  display: flex; align-items: center; gap: 10px; background: var(--panel);
+  backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 13px; padding: 7px 12px; min-width: 0;
+}
+.brand-pill img { height: 22px; width: auto; flex-shrink: 0; }
+.brand-copy { min-width: 0; }
+.brand-copy strong { display: block; font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-copy span { display: block; font-size: 10.5px; color: var(--gold); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-actions { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; }
+.pill-btn {
+  display: inline-flex; align-items: center; gap: 5px; background: var(--panel);
+  backdrop-filter: blur(12px); border: 1px solid var(--border); color: var(--text);
+  border-radius: 10px; padding: 8px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: none;
+}
+.pill-btn:hover { border-color: rgba(217,169,82,0.6); }
+.pill-btn.is-gold { background: #10192b; border-color: #d9a952; color: #f6cd76; }
+
+/* Dock Inferior */
+.hud-dock {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: max(12px, env(safe-area-inset-bottom)); z-index: 40;
+  background: var(--panel); backdrop-filter: blur(14px);
+  border: 1px solid var(--border); border-radius: 16px; padding: 8px;
+  display: flex; align-items: center; gap: 6px; box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+  max-width: calc(100vw - 20px); flex-wrap: wrap; justify-content: center;
+}
+.dock-btn {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #e2e8f0;
+  border-radius: 10px; padding: 8px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.dock-btn.is-active { background: var(--gold); color: #09101c; border-color: var(--gold); }
+
+/* Hints 1ra persona */
+.fp-hint {
+  position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 38;
+  background: rgba(9, 16, 28, 0.88); border: 1px solid rgba(217,169,82,0.45);
+  color: #fef3c7; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+  pointer-events: none;
+}
+
+/* Ventana Flotante PLANO 2D (Comercial / Acotado) */
+.plano-float {
+  position: fixed; right: 14px; top: 68px; z-index: 95;
+  width: 280px; height: 220px; min-width: 220px; min-height: 160px;
+  max-width: 92vw; max-height: calc(100dvh - 88px);
+  background: rgba(11, 18, 30, 0.94); border: 1px solid rgba(217,169,82,0.45);
+  border-radius: 14px; box-shadow: 0 18px 46px rgba(0,0,0,0.55);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.plano-float.is-big { width: 52vw; height: 68vh; }
+.plano-hdr {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 7px 10px; background: rgba(255,255,255,0.05); border-bottom: 1px solid var(--border);
+  cursor: move; user-select: none; touch-action: none;
+}
+.plano-hdr span { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 0.4px; }
+.plano-hdr-btns { display: flex; gap: 4px; }
+.plano-mini-btn {
+  background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); color: #f1f5f9;
+  border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 700; cursor: pointer;
+}
+.plano-mini-btn.is-active { background: var(--gold); color: #09101c; border-color: var(--gold); }
+.plano-body { flex: 1; overflow: auto; background: #fff; display: flex; align-items: center; justify-content: center; padding: 6px; }
+.plano-body img { width: 100%; height: auto; display: block; object-fit: contain; }
+.plano-resize {
+  position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, var(--gold) 50%);
+  border-bottom-right-radius: 12px; opacity: 0.85; touch-action: none;
+}
+
+/* Modal Clave de Acceso */
+.auth-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: radial-gradient(circle at top, #172338, #080d17 70%);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.auth-card {
+  width: min(390px, 100%); background: rgba(15, 23, 38, 0.94);
+  border: 1px solid rgba(217,169,82,0.45); border-radius: 20px; padding: 28px 24px;
+  text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+}
+.auth-card img { height: 34px; margin-bottom: 14px; }
+.auth-card h2 { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+.auth-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; line-height: 1.45; }
+.auth-card input {
+  width: 100%; padding: 11px 14px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.2);
+  background: #0a1220; color: #fff; font-size: 14px; text-align: center; letter-spacing: 2px;
+  font-weight: 700; margin-bottom: 10px; outline: none;
+}
+.auth-card input:focus { border-color: var(--gold); }
+.auth-card button {
+  width: 100%; padding: 11px; border-radius: 11px; border: none;
+  background: var(--gold); color: #09101c; font-weight: 800; font-size: 13.5px; cursor: pointer;
+}
+.auth-err { color: #f87171; font-size: 11.5px; margin-top: 8px; min-height: 16px; }
+
+/* Vista Hoja AR A4 (impresa) */
+.ar-sheet-modal {
+  position: fixed; inset: 0; z-index: 150; background: rgba(6,10,18,0.88);
+  display: flex; align-items: center; justify-content: center; padding: 18px;
+}
+.ar-sheet-card {
+  background: #fff; color: #0f172a; border-radius: 14px; width: min(640px, 100%);
+  max-height: 92vh; overflow: auto; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+}
+.ar-sheet-card header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.ar-sheet-card img { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; }
+@media (max-width: 640px) {
+  .plano-float { width: 220px; height: 170px; top: auto; bottom: 76px; right: 8px; }
+  .plano-float.is-big { width: 92vw; height: 55vh; }
+}

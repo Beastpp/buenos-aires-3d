@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Dpto. 306 · Maqueta 3D / AR | Proyecto Buenos Aires</title>
+  <link rel="icon" href="assets/logo-decal-mark.webp" type="image/webp" />
+  <link rel="stylesheet" href="ba-ar.css?v=2" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <script type="module">
+    import { mountBAUnitViewer } from './ba-ar-viewer.js?v=2';
+    import { buildBA306 } from './ba-306-model.js?v=2';
+    mountBAUnitViewer({
+      defaultUnit: '306',
+      subtitle: 'Bloque Posterior Sur-Este · 2 Dorm. · Vestidor y 2.5 Baños',
+      comercialImg: 'assets/ba-306-comercial.webp',
+      acotadoImg: 'assets/ba-306-acotado.webp',
+      fpStart: [6.0, 4.6],
+      fpYaw: Math.PI / 2,
+    }, buildBA306);
+  </script>
+</body>
+</html>

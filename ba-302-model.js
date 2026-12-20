@@ -1,0 +1,180 @@
+/* BUENOS AIRES — Dpto. 302 / 402 / 502 (Bloque Frontal Norte, Piso Típico)
+ * Geometría extraída de Anteproyecto P06 (grid_302.png, escala exacta 1:100). */
+import { createUnitBuilder, EXT_T, INT_T } from './ba-ar-common.js';
+
+export function buildBA302(mats) {
+  const b = createUnitBuilder(mats);
+  const { addFloorPoly, addCeilingPoly, addLedSpot, addWallAB, addZocaloAB,
+    addDoorAB, addWindowAB, addMamparaAB, addRailingMetalAB, addDuct,
+    addBed, addNightstand, addCloset, addSofa, addCoffeeTable, addRug, addTVUnit,
+    addDining, addKitchenRun, addFridge, addLaundrySet, addToilet, addVanity, addShower,
+    addPlant, addLabel, rect } = b;
+
+  // --- Pisos por ambiente ---
+  addFloorPoly(rect(0.10, 3.25, 1.05, 6.30), mats.floorTerrace, 0, 0.06, 'Terraza Frontal');
+  addFloorPoly([[5.10, 3.25], [6.20, 0.85], [7.00, 0.85], [7.00, 3.25]], mats.floorTerrace, 0, 0.06, 'Terraza Norte');
+  addFloorPoly(rect(1.05, 3.25, 7.00, 7.05), mats.floorSPC, 0, 0.06, 'Sala-Comedor');
+  addFloorPoly(rect(7.00, 5.45, 9.55, 7.05), mats.floorSPC, 0, 0.06, 'Ingreso');
+  addFloorPoly(rect(7.00, 0.85, 9.65, 4.45), mats.floorKitchen, 0, 0.06, 'Cocina');
+  addFloorPoly(rect(9.65, 0.85, 11.20, 3.15), mats.floorKitchen, 0, 0.06, 'Lavandería');
+  addFloorPoly(rect(11.20, 0.85, 12.85, 3.15), mats.floorSPC, 0, 0.06, 'Walk-in Closet');
+  addFloorPoly(rect(9.65, 3.15, 12.85, 4.45), mats.floorBath, 0, 0.06, 'Baño Principal');
+  addFloorPoly(rect(8.75, 4.45, 11.20, 5.55), mats.floorBath, 0, 0.06, 'Baño Visita');
+  addFloorPoly(rect(9.55, 5.55, 16.95, 6.75), mats.floorSPC, 0, 0.06, 'Hall');
+  addFloorPoly(rect(12.85, 0.85, 16.35, 4.85), mats.floorSPC, 0, 0.06, 'Dorm 1');
+  addFloorPoly(rect(16.35, 0.85, 20.30, 3.85), mats.floorSPC, 0, 0.06, 'Dorm 2');
+  addFloorPoly(rect(17.15, 3.85, 19.60, 5.20), mats.floorBath, 0, 0.06, 'Baño 2');
+  addFloorPoly(rect(16.95, 5.20, 20.30, 7.60), mats.floorSPC, 0, 0.06, 'Dorm 3');
+
+  // --- Techos + Spots LED 3000K ---
+  addCeilingPoly(rect(1.05, 3.25, 7.00, 7.05));
+  addCeilingPoly(rect(7.00, 0.85, 11.20, 4.45));
+  addCeilingPoly(rect(12.85, 0.85, 16.35, 4.85));
+  addCeilingPoly(rect(16.35, 0.85, 20.30, 3.85));
+  addCeilingPoly(rect(16.95, 5.20, 20.30, 7.60));
+  addCeilingPoly(rect(9.55, 5.55, 16.95, 6.75));
+  [[2.9,5.0],[5.3,5.0],[8.3,2.6],[14.6,2.8],[18.3,2.3],[18.5,6.4],[13.5,6.1]].forEach(([x,z]) => addLedSpot(x,z));
+
+  // --- Barandas metálicas negras ---
+  addRailingMetalAB(0.10, 3.25, 0.10, 6.30, { planter: true });
+  addRailingMetalAB(5.10, 3.25, 6.20, 0.85, { planter: true });
+  addRailingMetalAB(6.20, 0.85, 7.00, 0.85);
+  // Mamparas
+  addMamparaAB(1.05, 3.40, 1.05, 6.20, { panels: 2 });
+  addMamparaAB(5.25, 3.25, 6.90, 3.25, { panels: 2 });
+
+  // --- Muros Exteriores ---
+  addWallAB(0.10, 3.25, 5.25, 3.25, { t: EXT_T, mat: mats.wallExtBeige });
+  addWallAB(0.10, 6.30, 1.05, 6.30, { t: EXT_T, mat: mats.wallExtBeige });
+  addWallAB(1.05, 6.30, 1.05, 7.05, { t: EXT_T });
+  addWallAB(1.05, 7.05, 7.00, 7.05, { t: EXT_T });
+  // Fachada Norte (Cocina, Lav, W-CL, Dorm 1, Dorm 2)
+  addWallAB(7.00, 0.85, 7.80, 0.85, { t: EXT_T, mat: mats.wallExtBeige });
+  addWindowAB(7.80, 0.85, 9.20, 0.85, { sill: 1.05, head: 2.15 });
+  addWallAB(9.20, 0.85, 10.20, 0.85, { t: EXT_T, mat: mats.wallExtBeige });
+  addWindowAB(10.20, 0.85, 11.15, 0.85, { sill: 1.05, head: 2.15 });
+  addWallAB(11.15, 0.85, 13.85, 0.85, { t: EXT_T, mat: mats.wallExtBeige });
+  addWindowAB(13.85, 0.85, 15.65, 0.85, { sill: 0.95, head: 2.18 });
+  addWallAB(15.65, 0.85, 16.35, 0.85, { t: EXT_T, mat: mats.wallExtBeige });
+  addWindowAB(16.35, 0.85, 18.00, 0.85, { sill: 0.95, head: 2.18 });
+  addWallAB(18.00, 0.85, 20.30, 0.85, { t: EXT_T, mat: mats.wallExtBeige });
+  // Fachada Este
+  addWallAB(20.30, 0.85, 20.30, 7.60, { t: EXT_T, mat: mats.wallExtBeige });
+  // Muro Sur Hall / Dorm 3 + cierre vestíbulo ingreso
+  addWallAB(16.95, 7.60, 20.30, 7.60, { t: EXT_T });
+  addWallAB(9.55, 6.75, 16.95, 6.75, { t: EXT_T });
+  addWallAB(7.00, 7.05, 9.55, 7.05, { t: EXT_T });
+  addWallAB(9.55, 6.45, 9.55, 7.05, { t: EXT_T });
+  addWallAB(16.95, 6.75, 16.95, 7.60, { t: EXT_T });
+  // Zona ingreso / ascensor
+  addWallAB(7.00, 5.45, 7.00, 7.05, { t: EXT_T });
+  addDoorAB(9.55, 5.55, 9.55, 6.45, { main: true, hingeAtStart: false, swingSide: -1 });
+  // Ductos B-V y Baño 2
+  addDuct(11.62, 5.00, 0.72, 0.96);
+  addDuct(19.90, 4.52, 0.56, 1.15);
+
+  // --- Muros Interiores + Puertas ---
+  // Cocina Oeste + Puerta
+  addWallAB(7.00, 0.85, 7.00, 4.45, { t: INT_T });
+  addDoorAB(7.00, 4.45, 7.80, 4.45, { hingeAtStart: true, swingSide: 1 });
+  addWallAB(7.80, 4.45, 8.75, 4.45, { t: INT_T });
+  // Lavandería + Puerta desde cocina
+  addWallAB(9.65, 0.85, 9.65, 1.00, { t: INT_T });
+  addDoorAB(9.65, 1.00, 9.65, 1.70, { hingeAtStart: true, swingSide: 1 });
+  addWallAB(9.65, 1.70, 9.65, 3.15, { t: INT_T });
+  addWallAB(9.65, 3.15, 12.85, 3.15, { t: INT_T });
+  // W-CL
+  addWallAB(11.20, 0.85, 11.20, 3.15, { t: INT_T });
+  addWallAB(12.85, 0.85, 12.85, 1.05, { t: INT_T });
+  addDoorAB(12.85, 1.05, 12.85, 1.75, { hingeAtStart: true, swingSide: -1 });
+  addWallAB(12.85, 1.75, 12.85, 4.45, { t: INT_T });
+  // Baño Principal + Puerta
+  addWallAB(9.65, 3.15, 9.65, 4.45, { t: INT_T });
+  addWallAB(9.65, 4.45, 12.10, 4.45, { t: INT_T });
+  addDoorAB(12.10, 4.45, 12.80, 4.45, { hingeAtStart: false, swingSide: 1 });
+  // Baño Visita + Puerta
+  addWallAB(8.75, 4.45, 8.75, 5.55, { t: INT_T });
+  addWallAB(8.75, 5.55, 9.55, 5.55, { t: INT_T });
+  addDoorAB(9.55, 5.55, 10.25, 5.55, { hingeAtStart: true, swingSide: -1 });
+  addWallAB(10.25, 5.55, 11.20, 5.55, { t: INT_T });
+  // Dorm 1 / Hall
+  addWallAB(12.85, 4.85, 16.35, 4.85, { t: INT_T });
+  addWallAB(16.35, 0.85, 16.35, 3.40, { t: INT_T });
+  addDoorAB(16.35, 3.40, 16.35, 4.15, { hingeAtStart: false, swingSide: -1 });
+  addWallAB(16.35, 4.15, 16.35, 4.85, { t: INT_T });
+  // Dorm 2 / Baño 2 / Dorm 3
+  addWallAB(16.35, 3.85, 20.30, 3.85, { t: INT_T });
+  addWallAB(17.15, 3.85, 17.15, 4.00, { t: INT_T });
+  addDoorAB(17.15, 4.00, 17.15, 4.70, { hingeAtStart: true, swingSide: 1 });
+  addWallAB(17.15, 4.70, 17.15, 5.20, { t: INT_T });
+  addWallAB(17.15, 5.20, 20.30, 5.20, { t: INT_T });
+  addDoorAB(16.95, 5.65, 16.95, 6.40, { hingeAtStart: true, swingSide: 1 });
+  addWallAB(16.95, 6.40, 16.95, 7.60, { t: INT_T });
+
+  // --- Zócalos SPC ---
+  addZocaloAB(1.05, 3.25, 5.25, 3.25, 1, EXT_T);
+  addZocaloAB(1.05, 7.05, 7.00, 7.05, -1, EXT_T);
+  addZocaloAB(12.85, 4.85, 16.35, 4.85, -1, INT_T);
+  addZocaloAB(12.85, 4.85, 16.35, 4.85, 1, INT_T);
+  addZocaloAB(16.35, 3.85, 20.30, 3.85, -1, INT_T);
+  addZocaloAB(17.15, 5.20, 20.30, 5.20, 1, INT_T);
+  addZocaloAB(16.95, 7.60, 20.30, 7.60, -1, EXT_T);
+  addZocaloAB(10.90, 6.75, 16.95, 6.75, -1, EXT_T);
+  addZocaloAB(12.85, 0.85, 16.35, 0.85, 1, EXT_T);
+  addZocaloAB(16.35, 0.85, 20.30, 0.85, 1, EXT_T);
+
+  // --- Mobiliario 3D ---
+  // Sala-Comedor
+  addRug(2.85, 5.25, 0, 2.30, 2.15);
+  addSofa(2.85, 6.35, Math.PI, 2.10, 0.86);
+  addTVUnit(2.85, 3.55, 0, 1.65);
+  addCoffeeTable(2.85, 5.25, 0, 0.96, 0.56);
+  addDining(5.55, 5.15, Math.PI / 2, 4, true);
+  addPlant(0.60, 3.70, 1.0);
+  addPlant(6.45, 1.45, 1.05);
+  // Cocina + Lav
+  addKitchenRun(7.38, 2.40, Math.PI / 2, 2.75, { stove: true, stoveOffset: -0.25, upper: true });
+  addKitchenRun(9.28, 2.35, -Math.PI / 2, 1.55, { sink: true, upper: true });
+  addFridge(9.20, 3.92, -Math.PI / 2);
+  addLaundrySet(10.62, 1.65, -Math.PI / 2, false);
+  // W-CL
+  addCloset(11.48, 2.00, Math.PI / 2, 2.10, 0.52);
+  // Baño Principal
+  addShower(10.22, 3.78, Math.PI / 2, 1.15, 0.95, { front: true, side: false });
+  addToilet(11.20, 3.45, 0);
+  addVanity(12.22, 3.50, 0, 0.72);
+  // Baño Visita
+  addVanity(9.08, 4.95, Math.PI / 2, 0.62);
+  addToilet(10.75, 4.95, -Math.PI / 2);
+  // Dorm 1
+  addBed(15.20, 2.70, -Math.PI / 2, 1.65, 2.00);
+  addNightstand(15.98, 1.60, -Math.PI / 2);
+  addNightstand(15.98, 3.80, -Math.PI / 2);
+  // Dorm 2
+  addBed(19.05, 1.85, -Math.PI / 2, 1.25, 1.95);
+  addNightstand(19.85, 2.78, -Math.PI / 2);
+  addCloset(18.60, 3.50, Math.PI, 2.60, 0.54);
+  // Baño 2
+  addVanity(17.70, 4.82, Math.PI, 0.64);
+  addToilet(18.45, 4.82, Math.PI);
+  addShower(19.20, 4.50, -Math.PI / 2, 1.15, 0.78, { front: true, side: false });
+  // Dorm 3
+  addBed(19.20, 6.45, -Math.PI / 2, 1.25, 1.95);
+  addCloset(18.60, 5.55, 0, 2.40, 0.54);
+
+  // --- Etiquetas ---
+  addLabel('TERRAZA', '3.05×0.85', 0.58, 4.75);
+  addLabel('TERRAZA N', '2.45×1.80', 6.25, 2.05);
+  addLabel('SALA-COMEDOR', '4.00×6.00', 4.10, 5.15);
+  addLabel('COCINA', '2.45×4.50', 8.35, 2.60);
+  addLabel('LAV.', '2.05×1.35', 10.42, 2.00);
+  addLabel('W-CL', '2.05×1.60', 12.02, 2.00);
+  addLabel('B-P', '1.25×3.10', 11.25, 3.80);
+  addLabel('B-V', '1.00×2.35', 9.95, 5.00);
+  addLabel('DORM. 1', '3.80×3.25', 14.55, 2.85);
+  addLabel('DORM. 2', '2.35×3.85', 18.30, 2.25);
+  addLabel('B-2', '1.15×2.20', 18.35, 4.52);
+  addLabel('DORM. 3', '2.65×3.80', 18.60, 6.45);
+
+  return b;
+}

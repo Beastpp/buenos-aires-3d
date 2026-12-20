@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Proyecto Buenos Aires · Maqueta 3D Interactiva | DECAL</title>
+  <link rel="icon" href="assets/logo-decal-mark.webp" type="image/webp" />
+  <meta name="description" content="Recorrido y maqueta 3D interactiva del Edificio Multifamiliar Buenos Aires (Jr. Montemar 137, Chacarilla del Estanque, Surco) con acceso por departamento." />
+  <link rel="stylesheet" href="ba-maqueta.css?v=2" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/logo-decal-mark.webp" alt="DECAL" />
+      <div>
+        <strong>PROYECTO BUENOS AIRES · 3D</strong>
+        <span>Jr. Montemar 137 · Chacarilla del Estanque, Surco</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pill hide-sm" id="btnPhoto" type="button">Foto Fachada</button>
+      <button class="pill" id="btnNight" type="button">Modo Noche</button>
+      <button class="pill is-active" id="btnPanel" type="button">Dptos (34)</button>
+    </div>
+  </header>
+
+  <aside class="side-panel" id="sidePanel">
+    <div class="panel-hdr">
+      <strong>DEPARTAMENTOS</strong>
+      <span>Fase 1: 22 activos</span>
+    </div>
+    <div class="floor-tabs" id="floorTabs"></div>
+    <div class="unit-list" id="unitList"></div>
+  </aside>
+
+  <section class="unit-popup" id="unitPopup" hidden>
+    <button class="popup-close" id="popupClose" type="button">×</button>
+    <img id="popupImg" alt="Plano comercial" hidden />
+    <div class="unit-popup-body">
+      <h3 id="popupTitle">Dpto.</h3>
+      <p id="popupMeta"></p>
+      <a class="enter-btn" id="popupEnter">Ingresar al Dpto. 3D / AR →</a>
+    </div>
+  </section>
+
+  <nav class="dock">
+    <button id="btnFront" type="button">Fachada</button>
+    <button id="btnAerial" type="button">Aérea</button>
+    <button id="btnBack" type="button">Bloque Posterior</button>
+  </nav>
+
+  <div class="photo-modal" id="photoModal" hidden>
+    <div class="photo-card">
+      <header>
+        <strong style="font-size:13px;color:#d9a952;">Render Oficial de Fachada · Buenos Aires</strong>
+        <button class="pill" id="photoClose" type="button">Cerrar</button>
+      </header>
+      <img id="photoImg" alt="Fachada Buenos Aires" />
+    </div>
+  </div>
+
+  <script type="module">
+    import { startMaqueta } from './ba-maqueta-3d.js?v=2';
+    startMaqueta();
+  </script>
+</body>
+</html>
