@@ -392,6 +392,6 @@ export async function mountBAUnitViewer(config, buildFn) {
       }
     },
     getBounds: () => ({ center: [center.x, center.y, center.z], size: [size.x, size.y, size.z] }),
-    getAudit: () => built.audit,
+    getAudit: () => built.runStrictAudit(),
   };
 }

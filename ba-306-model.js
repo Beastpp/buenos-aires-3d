@@ -4,7 +4,7 @@ import { createUnitBuilder, EXT_T, INT_T } from './ba-ar-common.js';
 
 export function buildBA306(mats) {
   const b = createUnitBuilder(mats);
-  const { addFloorPoly, addCeilingPoly, addLedSpot, addWallAB, addZocaloAB,
+  const { addFloorPoly, addCeilingPoly, addLedSpot, addWallAB, addZocaloToward,
     addDoorAB, addWindowAB, addDuct,
     addBed, addNightstand, addCloset, addSofa, addCoffeeTable, addRug,
     addDining, addKitchenRun, addFridge, addLaundrySet, addToilet, addVanity, addShower,
@@ -37,6 +37,7 @@ export function buildBA306(mats) {
   // --- Muros Exteriores ---
   // Vestíbulo ingreso (arriba)
   addWallAB(6.50, 0.25, 6.50, 3.10, { t: EXT_T });
+  addWallAB(6.50, 0.25, 6.60, 0.25, { t: EXT_T });
   addDoorAB(6.60, 0.25, 7.55, 0.25, { main: true, hingeAtStart: true, swingSide: 1 });
   addWallAB(7.55, 0.25, 7.80, 0.25, { t: EXT_T });
   addWallAB(7.80, 0.25, 7.80, 2.15, { t: EXT_T });
@@ -61,8 +62,11 @@ export function buildBA306(mats) {
   addWallAB(1.75, 14.00, 1.75, 14.55, { t: EXT_T });
   // Sur Dorm 1 + W-CL
   addWallAB(1.75, 14.55, eastX(14.55), 14.55, { t: EXT_T, mat: mats.wallExtBeige });
-  // Ductos técnicos
-  addDuct(1.40, 14.15, 0.62, 0.72);
+  // Ducto extracción estacionamientos (envuelto en muro exterior beige según CAD)
+  addWallAB(1.05, 13.75, 1.75, 13.75, { t: EXT_T, mat: mats.wallExtBeige });
+  addWallAB(1.05, 13.75, 1.05, 14.55, { t: EXT_T, mat: mats.wallExtBeige });
+  addWallAB(1.05, 14.55, 1.75, 14.55, { t: EXT_T, mat: mats.wallExtBeige });
+  addDuct(1.40, 14.15, 0.56, 0.66);
   addDuct(7.72, 9.95, 0.36, 0.56);
 
   // --- Muros Interiores + Puertas ---
@@ -95,18 +99,28 @@ export function buildBA306(mats) {
   addWallAB(5.55, 9.55, 5.55, 11.55, { t: INT_T });
   addWallAB(5.55, 9.55, 7.50, 9.55, { t: INT_T });
   addWallAB(7.50, 9.55, 7.50, 11.55, { t: INT_T });
-  // W-CL dentro de Dorm 1 (esquina SE)
+  // W-CL dentro de Dorm 1 (esquina SE, cerrado hasta muro Este inclinado)
   addWallAB(6.20, 12.60, 6.20, 14.55, { t: INT_T });
   addWallAB(6.20, 12.60, 6.85, 12.60, { t: INT_T });
   addDoorAB(6.85, 12.60, 7.50, 12.60, { hingeAtStart: true, swingSide: 1 });
+  addWallAB(7.50, 12.60, eastX(12.60), 12.60, { t: INT_T });
+  // Cierre continuo muro sur de Dorm 2 hacia Dorm 1
+  addWallAB(7.45, 11.55, eastX(11.55), 11.55, { t: INT_T });
 
-  // --- Zócalos SPC ---
-  addZocaloAB(2.65, 3.10, 6.50, 3.10, 1, EXT_T);
-  addZocaloAB(2.65, 6.15, 6.00, 6.15, -1, INT_T);
-  addZocaloAB(1.75, 11.55, 6.75, 11.55, -1, INT_T);
-  addZocaloAB(1.75, 11.55, 6.75, 11.55, 1, INT_T);
-  addZocaloAB(1.75, 14.55, 6.20, 14.55, -1, EXT_T);
-  addZocaloAB(eastX(3.85), 3.85, eastX(11.55), 11.55, 1, EXT_T);
+  // --- Zócalos SPC EXACTOS (solo caras interiores secas, orientados con addZocaloToward) ---
+  // Vestíbulo + Sala-Comedor
+  addZocaloToward(6.50, 0.25, 6.50, 3.10, 7.1, 1.6, EXT_T);
+  addZocaloToward(7.80, 0.25, 7.80, 2.15, 7.1, 1.2, EXT_T);
+  addZocaloToward(2.65, 3.10, 6.50, 3.10, 4.5, 4.5, EXT_T);
+  addZocaloToward(2.65, 6.15, 6.00, 6.15, 4.2, 4.6, INT_T); // lado Sala (NO Cocina)
+  addZocaloToward(eastX(3.85), 3.85, eastX(11.55), 11.55, 8.2, 7.5, EXT_T); // lado Sala/Pasillo
+  // Dorm 2
+  addZocaloToward(2.65, 8.65, 5.55, 8.65, 4.0, 10.0, INT_T);
+  addZocaloToward(1.75, 11.55, 5.55, 11.55, 3.5, 10.2, INT_T);
+  // Dorm 1
+  addZocaloToward(1.75, 11.55, 6.75, 11.55, 4.2, 13.0, INT_T);
+  addZocaloToward(1.75, 14.55, 6.20, 14.55, 4.0, 13.2, EXT_T);
+  addZocaloToward(6.20, 12.60, 6.20, 14.55, 5.0, 13.5, INT_T);
 
   // --- Mobiliario 3D ---
   // Sala-Comedor
@@ -139,7 +153,7 @@ export function buildBA306(mats) {
   addBed(3.95, 13.35, Math.PI, 1.65, 2.00);
   addNightstand(2.85, 14.08, Math.PI);
   addNightstand(5.05, 14.08, Math.PI);
-  addCloset(7.05, 13.65, -AE - Math.PI / 2, 1.70, 0.56);
+  addCloset(7.52, 13.65, -AE - Math.PI / 2, 1.40, 0.45);
 
   // --- Etiquetas ---
   addLabel('B-V', '1.65×2.45', 8.95, 2.95);

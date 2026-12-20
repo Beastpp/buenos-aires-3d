@@ -4,7 +4,7 @@ import { createUnitBuilder, EXT_T, INT_T } from './ba-ar-common.js';
 
 export function buildBA305(mats) {
   const b = createUnitBuilder(mats);
-  const { addFloorPoly, addCeilingPoly, addLedSpot, addWallAB, addZocaloAB,
+  const { addFloorPoly, addCeilingPoly, addLedSpot, addWallAB, addZocaloToward,
     addDoorAB, addWindowAB, addDuct,
     addBed, addNightstand, addCloset, addSofa, addCoffeeTable, addRug,
     addDining, addKitchenRun, addFridge, addLaundrySet, addToilet, addVanity, addShower,
@@ -17,7 +17,7 @@ export function buildBA305(mats) {
   const PN = (u, v) => [ONX + u * CN - v * SN, ONZ + u * SN + v * CN];
   const polyN = (pts) => pts.map(([u, v]) => PN(u, v));
   const wN = (u1, v1, u2, v2, o) => addWallAB(...PN(u1, v1), ...PN(u2, v2), o);
-  const zN = (u1, v1, u2, v2, s, t) => addZocaloAB(...PN(u1, v1), ...PN(u2, v2), s, t);
+  const zN = (u1, v1, u2, v2, tu, tv, t) => addZocaloToward(...PN(u1, v1), ...PN(u2, v2), ...PN(tu, tv), t);
   const dN = (u1, v1, u2, v2, o) => addDoorAB(...PN(u1, v1), ...PN(u2, v2), o);
   const winN = (u1, v1, u2, v2, o) => addWindowAB(...PN(u1, v1), ...PN(u2, v2), o);
 
@@ -73,15 +73,23 @@ export function buildBA305(mats) {
   addDoorAB(8.40, 9.80, 9.15, 9.80, { hingeAtStart: true, swingSide: 1 });
   addWallAB(9.15, 9.80, 9.95, 9.80, { t: INT_T });
   addDoorAB(4.90, 9.80, 5.85, 9.80, { main: true, hingeAtStart: false, swingSide: -1 });
-  // Muro Oeste contra hall/pasillo
+  // Muro Oeste contra hall/pasillo + empalme continuo hacia Dorm 1 y Sala
   addWallAB(4.85, 5.15, 4.85, 9.80, { t: INT_T });
+  addWallAB(4.85, 4.55, 4.85, 5.15, { t: INT_T });
+  addWallAB(4.85, 4.55, 7.45, 3.05, { t: INT_T });
   addWallAB(7.45, 3.05, 8.60, 2.05, { t: EXT_T });
 
-  // --- Zócalos SPC ---
-  zN(0.85, 2.95, 4.65, 2.95, -1, INT_T);
-  zN(0.85, 2.95, 4.65, 2.95, 1, INT_T);
-  addZocaloAB(11.65, 2.78, 9.95, 9.80, 1, EXT_T);
-  addZocaloAB(5.90, 9.80, 8.30, 9.80, -1, EXT_T);
+  // --- Zócalos SPC EXACTOS (solo caras interiores secas, orientados con addZocaloToward) ---
+  // Dorm Principal
+  zN(0.85, 2.95, 4.65, 2.95, 2.6, 1.5, INT_T); // lado Dorm 1
+  zN(4.65, 0, 4.65, 2.95, 3.2, 1.5, EXT_T);
+  zN(0, 0, 0.90, 0, 0.5, 1.0, EXT_T);
+  zN(3.85, 0, 4.65, 0, 4.2, 1.0, EXT_T);
+  // Sala-Comedor (nunca en Lav ni B-P!)
+  addZocaloToward(11.65, 2.78, 9.95, 9.80, 9.0, 6.2, EXT_T);
+  addZocaloToward(5.90, 9.80, 8.30, 9.80, 7.1, 8.5, EXT_T);
+  addZocaloToward(8.60, 2.05, 9.05, 2.16, 9.0, 3.2, EXT_T);
+  addZocaloToward(11.20, 2.67, 11.65, 2.78, 10.8, 3.6, EXT_T);
 
   // --- Mobiliario 3D ---
   // Dorm Principal

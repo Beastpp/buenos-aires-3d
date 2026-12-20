@@ -4,7 +4,7 @@ import { createUnitBuilder, EXT_T, INT_T, WALL_H } from './ba-ar-common.js';
 
 export function buildBA301(mats) {
   const b = createUnitBuilder(mats);
-  const { addFloorPoly, addCeilingPoly, addLedSpot, addWallAB, addZocaloAB,
+  const { addFloorPoly, addCeilingPoly, addLedSpot, addWallAB, addZocaloToward,
     addDoorAB, addWindowAB, addMamparaAB, addRailingMetalAB, addDuct,
     addBed, addNightstand, addCloset, addSofa, addCoffeeTable, addRug, addTVUnit,
     addDining, addKitchenRun, addFridge, addLaundrySet, addToilet, addVanity, addShower,
@@ -52,8 +52,13 @@ export function buildBA301(mats) {
   // B-V Norte y Este
   addWallAB(7.55, 2.15, 9.15, 2.15, { t: EXT_T });
   addWallAB(9.15, 2.15, 9.15, 4.20, { t: EXT_T });
-  // Muro separador contra ascensor/escalera (Norte del pasadizo)
+  // Muro separador contra ascensor/escalera (Norte del pasadizo + Hall)
   addWallAB(9.15, 4.20, 14.30, 4.20, { t: EXT_T });
+  addWallAB(14.30, 4.20, 14.30, 4.30, { t: EXT_T });
+  // Cierre continuo esquina puerta principal -> cocina
+  addWallAB(9.15, 5.15, 9.15, 5.45, { t: EXT_T });
+  // Mocheta derecha del closet Dorm 1 contra Baño 1
+  addWallAB(5.15, 7.20, 5.80, 7.20, { t: INT_T });
   // Muro Sur exterior (Dorm 1, Baño 1, Lav)
   addWallAB(0.25, 10.05, 7.55, 10.05, { t: EXT_T, mat: mats.wallExtBeige });
   addWallAB(7.55, 10.05, 8.20, 10.05, { t: EXT_T, mat: mats.wallExtBeige });
@@ -75,8 +80,9 @@ export function buildBA301(mats) {
   addWallAB(19.75, 9.60, 19.75, 10.05, { t: EXT_T, mat: mats.wallExtBeige });
   addWallAB(18.55, 3.40, 19.75, 3.40, { t: EXT_T });
   addWallAB(18.55, 3.40, 18.55, 4.30, { t: INT_T });
-  addWallAB(14.30, 4.30, 15.95, 4.30, { t: EXT_T });
-  addWallAB(16.75, 4.30, 18.55, 4.30, { t: EXT_T });
+  // Muro divisor Norte de Hall / Dorm 2 (continuo 14.30..18.55 con puerta)
+  addWallAB(14.30, 4.30, 16.05, 4.30, { t: EXT_T });
+  addWallAB(16.05, 4.30, 18.55, 4.30, { t: EXT_T });
 
   // --- Muros Interiores y Tabiques + Puertas (90° exacto CAD) ---
   // Muro divisor terrazas
@@ -120,20 +126,32 @@ export function buildBA301(mats) {
   addDoorAB(14.40, 8.05, 15.10, 8.05, { hingeAtStart: true, swingSide: 1 });
   addWallAB(15.10, 8.05, 16.05, 8.05, { t: INT_T });
 
-  // --- Zócalos SPC (solo en muros interiores secos, sin cruzar puertas ni baños) ---
-  addZocaloAB(2.85, 2.15, 7.55, 2.15, 1, EXT_T);
-  addZocaloAB(2.00, 6.28, 6.65, 6.28, -1, INT_T);
-  addZocaloAB(2.00, 6.28, 6.65, 6.28, 1, INT_T);
-  addZocaloAB(1.90, 10.05, 5.80, 10.05, -1, EXT_T);
-  addZocaloAB(5.80, 7.20, 5.80, 10.05, -1, INT_T);
-  addZocaloAB(7.55, 2.15, 7.55, 4.20, -1, INT_T);
-  addZocaloAB(10.05, 4.20, 14.30, 4.20, 1, EXT_T);
-  addZocaloAB(10.05, 5.45, 14.30, 5.45, -1, EXT_T);
-  addZocaloAB(16.05, 6.95, 19.75, 6.95, -1, INT_T);
-  addZocaloAB(16.05, 6.95, 19.75, 6.95, 1, INT_T);
-  addZocaloAB(16.05, 10.05, 19.75, 10.05, -1, EXT_T);
-  addZocaloAB(16.05, 5.20, 16.05, 7.05, 1, INT_T);
-  addZocaloAB(16.05, 7.80, 16.05, 10.05, 1, INT_T);
+  // --- Zócalos SPC EXACTOS (solo caras interiores secas, orientados con addZocaloToward) ---
+  // Sala-Comedor
+  addZocaloToward(2.85, 2.15, 7.55, 2.15, 5.0, 4.0, EXT_T);
+  addZocaloToward(2.00, 1.50, 2.85, 1.50, 2.4, 2.5, EXT_T);
+  addZocaloToward(2.85, 1.50, 2.85, 2.15, 2.4, 1.9, EXT_T);
+  addZocaloToward(7.55, 2.15, 7.55, 4.20, 5.0, 3.2, INT_T); // lado Sala (NO B-V)
+  addZocaloToward(2.00, 6.28, 6.65, 6.28, 4.5, 4.5, INT_T); // lado Sala
+  // Dorm Principal
+  addZocaloToward(2.00, 6.28, 5.80, 6.28, 3.5, 8.0, INT_T); // lado Dorm 1
+  addZocaloToward(1.90, 10.05, 5.80, 10.05, 3.5, 8.5, EXT_T);
+  addZocaloToward(5.80, 6.28, 5.80, 7.20, 6.5, 6.7, INT_T); // distribuidor Dorm 1
+  // Pasadizo / Ingreso
+  addZocaloToward(10.05, 4.20, 14.30, 4.20, 12.0, 4.8, EXT_T);
+  addZocaloToward(10.05, 5.45, 14.30, 5.45, 12.0, 4.8, EXT_T);
+  // Hall Dorm 2 / 3
+  addZocaloToward(14.30, 4.30, 16.05, 4.30, 15.1, 5.0, EXT_T);
+  addZocaloToward(16.05, 5.20, 16.05, 7.05, 15.2, 6.1, INT_T); // lado Hall
+  addZocaloToward(14.30, 7.80, 14.30, 8.05, 15.0, 7.9, EXT_T);
+  // Dorm 2
+  addZocaloToward(16.05, 4.30, 18.55, 4.30, 17.3, 5.5, EXT_T);
+  addZocaloToward(16.05, 5.20, 16.05, 6.95, 17.5, 6.0, INT_T);
+  addZocaloToward(16.05, 6.95, 19.75, 6.95, 17.8, 5.8, INT_T); // lado Dorm 2
+  // Dorm 3
+  addZocaloToward(16.05, 6.95, 19.75, 6.95, 17.8, 8.2, INT_T); // lado Dorm 3
+  addZocaloToward(16.05, 7.80, 16.05, 10.05, 17.5, 9.0, INT_T); // lado Dorm 3 (NO B-2)
+  addZocaloToward(16.05, 10.05, 19.75, 10.05, 17.8, 8.8, EXT_T);
 
   // --- Mobiliario 3D orientado y con circulación libre ---
   // Sala-Comedor

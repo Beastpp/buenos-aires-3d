@@ -170,16 +170,35 @@ export function createMaterials() {
     ctx.strokeRect(10, 10, S - 20, S - 20);
   }, 1, 1);
 
+  // Cerámico Blanco/Gris suave de muros de baño
+  const bathWallTex = makeCanvasTex(256, (ctx, S) => {
+    ctx.fillStyle = '#eceef0';
+    ctx.fillRect(0, 0, S, S);
+    const rows = 4, cols = 2, rh = S / rows, cw = S / cols;
+    ctx.strokeStyle = '#d3d7dc';
+    ctx.lineWidth = 2;
+    for (let r = 0; r <= rows; r++) {
+      ctx.beginPath(); ctx.moveTo(0, r * rh); ctx.lineTo(S, r * rh); ctx.stroke();
+    }
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * (cw * 0.5);
+      for (let c = -1; c <= cols; c++) {
+        const x = c * cw + off;
+        ctx.beginPath(); ctx.moveTo(x, r * rh); ctx.lineTo(x, (r + 1) * rh); ctx.stroke();
+      }
+    }
+  }, 2, 2);
+
   return {
     floorSPC: new THREE.MeshStandardMaterial({ map: spcTex, roughness: 0.56, metalness: 0.04 }),
     floorBath: new THREE.MeshStandardMaterial({ map: grayTileTex, roughness: 0.44, metalness: 0.06 }),
     floorKitchen: new THREE.MeshStandardMaterial({ map: ivoryTileTex, roughness: 0.38, metalness: 0.04 }),
     floorTerrace: new THREE.MeshStandardMaterial({ map: grayTileTex, roughness: 0.62, metalness: 0.02 }),
-    wallInt: new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.88, metalness: 0.0 }),
-    wallExtBeige: new THREE.MeshStandardMaterial({ color: 0xc8c0b4, roughness: 0.86, metalness: 0.0 }),
+    wallInt: new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.88, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+    wallExtBeige: new THREE.MeshStandardMaterial({ color: 0xc8c0b4, roughness: 0.86, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }),
     wallExtBrick: new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.90, metalness: 0.02 }),
     wallCutTop: new THREE.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.85, metalness: 0.0 }),
-    wallTileBath: new THREE.MeshStandardMaterial({ color: 0xe6e7e9, roughness: 0.42, metalness: 0.02 }),
+    wallTileBath: new THREE.MeshStandardMaterial({ map: bathWallTex, roughness: 0.38, metalness: 0.02 }),
     ceiling: new THREE.MeshStandardMaterial({ color: 0xfaf8f4, roughness: 0.92, side: THREE.DoubleSide }),
     woodSoffit: new THREE.MeshStandardMaterial({ map: woodSoffitTex, roughness: 0.68 }),
     zocalo: new THREE.MeshStandardMaterial({ color: 0x8b6239, roughness: 0.52 }),
@@ -230,7 +249,9 @@ export function createUnitBuilder(mats) {
   const ceilingGroup = new THREE.Group(); // techo (visible en 1ra persona)
   const furniture = new THREE.Group();   // muebles
   const labels = [];                     // { text, sub, pos:[x,y,z] }
-  const audit = { walls: [], zocalos: [], doors: [], windows: [], rooms: [] };
+  const audit = { walls: [], zocalos: [], doors: [], windows: [], mamparas: [], rooms: [] };
+  const spcPolys = [];
+  const wetPolys = [];
   root.add(shell, ceilingGroup, furniture);
 
   function addFloorPoly(pts, mat, y = 0, thick = 0.06, name = '') {
@@ -255,7 +276,9 @@ export function createUnitBuilder(mats) {
     mesh.position.y = y - thick;
     mesh.receiveShadow = true;
     shell.add(mesh);
-    if (name) audit.rooms.push({ name, pts });
+    if (mat === mats.floorSPC) spcPolys.push({ name, pts });
+    else wetPolys.push({ name, pts });
+    if (name) audit.rooms.push({ name, pts, type: mat === mats.floorSPC ? 'SPC' : 'WET' });
     return mesh;
   }
 
@@ -300,17 +323,20 @@ export function createUnitBuilder(mats) {
     const mat = opts.mat ?? mats.wallInt;
     const { len, ang, cx, cz } = segTransform(x1, z1, x2, z2);
     if (len < 0.02) return null;
+    // Extensión de esquina para empalmes L/T sin rendijas ni z-fighting
+    const ext = opts.extend ?? Math.max(0, t * 0.5 - 0.002);
+    const drawLen = len + ext * 2;
     const g = new THREE.Group();
     g.position.set(cx, y0, cz);
     g.rotation.y = ang;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(len, h, t), mat);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(drawLen, h, t), mat);
     body.position.y = h * 0.5;
     body.castShadow = true;
     body.receiveShadow = true;
     g.add(body);
     if (opts.cap !== false && h >= 0.4) {
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(len + 0.004, 0.02, t + 0.004), mats.wallCutTop);
-      cap.position.y = h + 0.01;
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(drawLen, 0.02, t + 0.002), mats.wallCutTop);
+      cap.position.y = h + 0.011;
       g.add(cap);
     }
     shell.add(g);
@@ -321,15 +347,24 @@ export function createUnitBuilder(mats) {
   // Zócalo orientado sobre una cara del muro (side: +1 = normal izquierda, -1 = derecha)
   function addZocaloAB(x1, z1, x2, z2, side = 1, wallT = INT_T) {
     const { len, ang, cx, cz, nx, nz } = segTransform(x1, z1, x2, z2);
-    if (len < 0.08) return null;
+    if (len < 0.12) return null;
     const off = side * (wallT * 0.5 + ZOC_T * 0.5 + ZOC_GAP);
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(len - 0.01, ZOC_H, ZOC_T), mats.zocalo);
-    mesh.position.set(cx + nx * off, ZOC_H * 0.5 + 0.001, cz + nz * off);
+    const px = cx + nx * off, pz = cz + nz * off;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(len - 0.02, ZOC_H, ZOC_T), mats.zocalo);
+    mesh.position.set(px, ZOC_H * 0.5 + 0.002, pz);
     mesh.rotation.y = ang;
     mesh.receiveShadow = true;
     shell.add(mesh);
-    audit.zocalos.push({ x1, z1, x2, z2, side, len: +len.toFixed(3) });
+    audit.zocalos.push({ x1, z1, x2, z2, side, wallT, px, pz, nx, nz, len: +len.toFixed(3) });
     return mesh;
+  }
+
+  // Zócalo infalible: orienta automáticamente hacia el punto interior (towardX, towardZ)
+  function addZocaloToward(x1, z1, x2, z2, towardX, towardZ, wallT = INT_T) {
+    const { cx, cz, nx, nz } = segTransform(x1, z1, x2, z2);
+    const dot = (towardX - cx) * nx + (towardZ - cz) * nz;
+    const side = dot >= 0 ? 1 : -1;
+    return addZocaloAB(x1, z1, x2, z2, side, wallT);
   }
 
   // Puerta abierta 90° (hingeAtStart: true=bisagra en P1, false=bisagra en P2; swingSide: +1 o -1)
@@ -481,6 +516,7 @@ export function createUnitBuilder(mats) {
       g.add(pane);
     }
     shell.add(g);
+    audit.mamparas.push({ x1, z1, x2, z2, len: +len.toFixed(3) });
     return g;
   }
 
@@ -530,6 +566,7 @@ export function createUnitBuilder(mats) {
       }
     }
     shell.add(g);
+    audit.mamparas.push({ x1, z1, x2, z2, len: +len.toFixed(3) });
     return g;
   }
 
@@ -552,6 +589,7 @@ export function createUnitBuilder(mats) {
       g.add(slat);
     }
     shell.add(g);
+    audit.mamparas.push({ x1, z1, x2, z2, len: +len.toFixed(3) });
     return g;
   }
 
@@ -932,15 +970,74 @@ export function createUnitBuilder(mats) {
     labels.push({ text, sub, pos: [x, y, z] });
   }
 
+  // Auditoría geométrica estricta (point-in-polygon + cruce de vanos + zócalos en húmedos)
+  function pointInPoly(x, z, pts) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i][0], zi = pts[i][1];
+      const xj = pts[j][0], zj = pts[j][1];
+      const intersect = ((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / ((zj - zi) || 1e-9) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+  function distPtToSeg(px, pz, x1, z1, x2, z2) {
+    const dx = x2 - x1, dz = z2 - z1;
+    const l2 = dx * dx + dz * dz;
+    if (l2 < 1e-9) return Math.hypot(px - x1, pz - z1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / l2));
+    return Math.hypot(px - (x1 + t * dx), pz - (z1 + t * dz));
+  }
+  function runStrictAudit() {
+    const issues = [];
+    // 1. Verificar que cada zócalo esté estrictamente en piso SPC (muestreo 3 puntos)
+    audit.zocalos.forEach((z, idx) => {
+      const off = z.side * (z.wallT * 0.5 + 0.08);
+      for (const frac of [0.2, 0.5, 0.8]) {
+        const sx = z.x1 + (z.x2 - z.x1) * frac + z.nx * off;
+        const sz = z.z1 + (z.z2 - z.z1) * frac + z.nz * off;
+        const inSpc = spcPolys.some((p) => pointInPoly(sx, sz, p.pts));
+        const inWet = wetPolys.some((p) => pointInPoly(sx, sz, p.pts));
+        if (!inSpc) {
+          issues.push(`Z${idx + 1} (${z.x1.toFixed(2)},${z.z1.toFixed(2)}->${z.x2.toFixed(2)},${z.z2.toFixed(2)}) frac=${frac}: ${inWet ? 'EN ZONA HUMEDA' : 'FUERA DE PISO SPC'} (${sx.toFixed(2)},${sz.toFixed(2)})`);
+          break;
+        }
+        // No cruzar puertas ni mamparas
+        const mx = z.x1 + (z.x2 - z.x1) * frac;
+        const mz = z.z1 + (z.z2 - z.z1) * frac;
+        for (const d of audit.doors) {
+          if (distPtToSeg(mx, mz, d.x1, d.z1, d.x2, d.z2) < 0.08) {
+            // Confirmar si el segmento es paralelo y solapado al vano de puerta
+            const l1 = Math.hypot(z.x2 - z.x1, z.z2 - z.z1);
+            const l2 = Math.hypot(d.x2 - d.x1, d.z2 - d.z1);
+            const cos = Math.abs(((z.x2 - z.x1) * (d.x2 - d.x1) + (z.z2 - z.z1) * (d.z2 - d.z1)) / (l1 * l2 || 1));
+            if (cos > 0.9) {
+              issues.push(`Z${idx + 1} CRUZA PUERTA (${d.x1.toFixed(2)},${d.z1.toFixed(2)}->${d.x2.toFixed(2)},${d.z2.toFixed(2)})`);
+            }
+          }
+        }
+      }
+    });
+    return {
+      walls: audit.walls.length,
+      zocalos: audit.zocalos.length,
+      doors: audit.doors.length,
+      windows: audit.windows.length,
+      mamparas: audit.mamparas.length,
+      rooms: audit.rooms.length,
+      issues,
+    };
+  }
+
   // Rectángulo helper (retorna sus 4 vértices [[x0,z0],[x1,z0],[x1,z1],[x0,z1]])
   function rect(x0, z0, x1, z1) {
     return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
   }
 
   return {
-    root, shell, ceilingGroup, furniture, labels, audit,
+    root, shell, ceilingGroup, furniture, labels, audit, runStrictAudit,
     addFloorPoly, addCeilingPoly, addLedSpot,
-    addWallAB, addZocaloAB, addDoorAB, addWindowAB, addMamparaAB,
+    addWallAB, addZocaloAB, addZocaloToward, addDoorAB, addWindowAB, addMamparaAB,
     addRailingMetalAB, addCelosiaAB, addDuct,
     addBed, addNightstand, addCloset, addSofa, addCoffeeTable, addRug, addTVUnit,
     addDining, addKitchenRun, addFridge, addLaundrySet, addToilet, addVanity, addShower,

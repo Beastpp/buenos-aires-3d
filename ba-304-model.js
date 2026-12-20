@@ -4,7 +4,7 @@ import { createUnitBuilder, EXT_T, INT_T } from './ba-ar-common.js';
 
 export function buildBA304(mats) {
   const b = createUnitBuilder(mats);
-  const { addFloorPoly, addCeilingPoly, addLedSpot, addWallAB, addZocaloAB,
+  const { addFloorPoly, addCeilingPoly, addLedSpot, addWallAB, addZocaloToward,
     addDoorAB, addWindowAB, addMamparaAB, addRailingMetalAB, addDuct,
     addBed, addNightstand, addCloset, addSofa, addCoffeeTable, addRug,
     addDining, addKitchenRun, addFridge, addLaundrySet, addToilet, addVanity, addShower,
@@ -18,7 +18,7 @@ export function buildBA304(mats) {
   const polyUV = (pts) => pts.map(([u, v]) => P(u, v));
   // Helper: muro/puerta/ventana/zócalo en coordenadas (u,v) del ala angulada
   const wUV = (u1, v1, u2, v2, o) => addWallAB(...P(u1, v1), ...P(u2, v2), o);
-  const zUV = (u1, v1, u2, v2, s, t) => addZocaloAB(...P(u1, v1), ...P(u2, v2), s, t);
+  const zUV = (u1, v1, u2, v2, tu, tv, t) => addZocaloToward(...P(u1, v1), ...P(u2, v2), ...P(tu, tv), t);
   const dUV = (u1, v1, u2, v2, o) => addDoorAB(...P(u1, v1), ...P(u2, v2), o);
   const winUV = (u1, v1, u2, v2, o) => addWindowAB(...P(u1, v1), ...P(u2, v2), o);
   const rotUV = (extra = 0) => -ANG + extra; // para place() en Three.js (+Z hacia +v local)
@@ -45,6 +45,9 @@ export function buildBA304(mats) {
   // --- Baranda metálica negra Terraza (4.63 m exacto CAD) ---
   addRailingMetalAB(0.35, 7.35, 2.45, 11.75, { planter: true });
   addMamparaAB(3.55, 8.75, 3.55, 11.65, { panels: 2 });
+  // Muro corto cierre Sala/Terraza al norte de la mampara
+  addWallAB(3.55, 8.65, 3.55, 8.75, { t: EXT_T });
+  addWallAB(3.55, 8.65, 6.40, 8.65, { t: INT_T });
 
   // --- Muros Exteriores Ala Norte (-24.89° exacto) ---
   wUV(0, 0, 2.75, 0, { t: EXT_T, mat: mats.wallExtBeige });
@@ -91,12 +94,21 @@ export function buildBA304(mats) {
   addWallAB(9.55, 7.20, 11.65, 7.60, { t: INT_T });
   addWallAB(11.65, 7.60, 11.65, 9.75, { t: INT_T });
 
-  // --- Zócalos SPC (respetando ángulo -24.89° exacto) ---
-  zUV(0, 3.05, 7.25, 3.05, -1, INT_T);
-  zUV(0, 3.05, 7.25, 3.05, 1, INT_T);
-  zUV(12.00, 2.95, 15.90, 2.95, -1, EXT_T);
-  addZocaloAB(2.45, 11.75, 11.65, 11.75, -1, EXT_T);
-  addZocaloAB(11.65, 9.75, 11.65, 10.65, -1, INT_T);
+  // --- Zócalos SPC EXACTOS (solo caras interiores secas, orientados con addZocaloToward) ---
+  // Dorm 1 (dentro del ala -24.89°)
+  zUV(0, 0, 2.75, 0, 1.5, 1.2, EXT_T);
+  zUV(5.85, 0, 6.85, 0, 6.2, 1.2, EXT_T);
+  zUV(0, 0, 0, 3.05, 1.2, 1.5, EXT_T);
+  zUV(0, 3.05, 7.25, 3.05, 3.5, 1.5, INT_T); // lado Dorm 1 (NO Terraza/Sala)
+  // Hall
+  zUV(8.35, 3.05, 9.20, 3.05, 8.8, 3.6, INT_T);
+  zUV(9.90, 3.05, 12.00, 3.05, 10.8, 3.6, INT_T);
+  // Dorm 2
+  zUV(12.00, 2.95, 15.90, 2.95, 14.0, 1.5, EXT_T);
+  zUV(15.90, 0, 15.90, 2.95, 14.5, 1.5, EXT_T);
+  // Sala-Comedor (nunca en Terraza, Cocina ni B-V!)
+  addZocaloToward(3.55, 8.65, 6.40, 8.65, 5.0, 10.0, INT_T);
+  addZocaloToward(3.55, 11.75, 8.45, 11.75, 6.0, 10.2, EXT_T);
 
   // --- Mobiliario 3D ---
   // Sala-Comedor
