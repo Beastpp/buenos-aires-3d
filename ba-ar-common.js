@@ -16,7 +16,7 @@ export const EXT_T = 0.15;        // Muro exterior CAD = 0.15 m
 export const INT_T = 0.12;        // Tabique interior CAD = 0.12 m
 export const ZOC_H = 0.09;        // Zócalo h = 9 cm
 export const ZOC_T = 0.015;       // Espesor zócalo = 1.5 cm
-export const ZOC_GAP = 0.008;     // Holgura anti z-fighting respecto al muro
+export const ZOC_GAP = 0.001;     // Holgura mínima 1 mm: zócalo 100% pegado al muro sin z-fighting
 
 // ----------------------------------------------------------------------------
 // 1. Generadores de Texturas Procedurales Limpias (sin artefactos ni manchas)

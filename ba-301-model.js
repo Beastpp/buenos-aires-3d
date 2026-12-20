@@ -52,11 +52,11 @@ export function buildBA301(mats) {
   // B-V Norte y Este
   addWallAB(7.55, 2.15, 9.15, 2.15, { t: EXT_T });
   addWallAB(9.15, 2.15, 9.15, 4.20, { t: EXT_T });
-  // Muro separador contra ascensor/escalera (Norte del pasadizo + Hall)
-  addWallAB(9.15, 4.20, 14.30, 4.20, { t: EXT_T });
+  // Muro separador contra ascensor/escalera + puerta ingreso exacta CAD (z=4.20, x=11.80..12.65)
+  addWallAB(9.15, 4.20, 11.80, 4.20, { t: EXT_T });
+  addDoorAB(11.80, 4.20, 12.65, 4.20, { main: true, hingeAtStart: true, swingSide: 1 });
+  addWallAB(12.65, 4.20, 14.30, 4.20, { t: EXT_T });
   addWallAB(14.30, 4.20, 14.30, 4.30, { t: EXT_T });
-  // Cierre continuo esquina puerta principal -> cocina
-  addWallAB(9.15, 5.15, 9.15, 5.45, { t: EXT_T });
   // Mocheta derecha del closet Dorm 1 contra Baño 1
   addWallAB(5.15, 7.20, 5.80, 7.20, { t: INT_T });
   // Muro Sur exterior (Dorm 1, Baño 1, Lav)
@@ -94,10 +94,8 @@ export function buildBA301(mats) {
   addWallAB(7.55, 2.15, 7.55, 4.20, { t: INT_T });
   addDoorAB(7.55, 4.20, 8.25, 4.20, { hingeAtStart: false, swingSide: -1 });
   addWallAB(8.25, 4.20, 9.15, 4.20, { t: INT_T });
-  // Ducto B-V
+  // Ducto B-V (paso foyer -> Sala-Comedor ABIERTO en x=9.15, z=4.20..5.45)
   addDuct(8.92, 2.62, 0.36, 0.72);
-  // Ingreso principal (frente al hall ascensor)
-  addDoorAB(9.15, 4.20, 9.15, 5.15, { main: true, hingeAtStart: true, swingSide: 1 });
   // Muro Cocina Oeste y Norte + Puerta Cocina
   addWallAB(7.55, 5.45, 7.55, 10.05, { t: INT_T });
   addDoorAB(7.55, 5.45, 8.40, 5.45, { hingeAtStart: true, swingSide: 1 });
@@ -137,8 +135,9 @@ export function buildBA301(mats) {
   addZocaloToward(2.00, 6.28, 5.80, 6.28, 3.5, 8.0, INT_T); // lado Dorm 1
   addZocaloToward(1.90, 10.05, 5.80, 10.05, 3.5, 8.5, EXT_T);
   addZocaloToward(5.80, 6.28, 5.80, 7.20, 6.5, 6.7, INT_T); // distribuidor Dorm 1
-  // Pasadizo / Ingreso
-  addZocaloToward(10.05, 4.20, 14.30, 4.20, 12.0, 4.8, EXT_T);
+  // Pasadizo / Ingreso (dividido alrededor de puerta principal 11.80..12.65)
+  addZocaloToward(10.05, 4.20, 11.80, 4.20, 11.0, 4.8, EXT_T);
+  addZocaloToward(12.65, 4.20, 14.30, 4.20, 13.5, 4.8, EXT_T);
   addZocaloToward(10.05, 5.45, 14.30, 5.45, 12.0, 4.8, EXT_T);
   // Hall Dorm 2 / 3
   addZocaloToward(14.30, 4.30, 16.05, 4.30, 15.1, 5.0, EXT_T);
